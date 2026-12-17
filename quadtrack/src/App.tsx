@@ -60,7 +60,7 @@ function Guard({ roles, children }: { roles?: AppRole[]; children: ReactNode }) 
         <GlassButton className="mt-4" onClick={signOut}>Sign out</GlassButton>
       </FullScreen>
     )
-  if (!role) return <FullScreen><Notice tone="warn" title="Setting up your account">Your role is not available yet. Refresh in a moment.</Notice></FullScreen>
+  if (!role) return <FullScreen><Notice tone="warn" title="Setting up your account">Your role is not available yet. Refresh in a moment.</Notice><GlassButton className="mt-4" onClick={signOut}>Sign out</GlassButton></FullScreen>
   if (roles && !roles.includes(role)) return <Navigate to={ROLE_HOME[role]} replace />
   return <>{children}</>
 }

@@ -109,6 +109,19 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('qt-nav') === 'collapsed')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [drawer, setDrawer] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const handleSignOut = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      await signOut()
+      navigate('/signin', { replace: true })
+    } catch {
+      toast.warning('Could not sign out', { description: 'Please try again.' })
+    } finally {
+      setSigningOut(false)
+    }
+  }
   const notes = useNotifications()
   const ships = useShipments()
   const banner = useSetting<string>('maintenance_banner', '')
@@ -212,6 +225,17 @@ export function AppShell() {
             <div className="text-[12px] text-ink-3">{role ? ROLE_LABEL[role] : ''}</div>
           </div>
           <button
+            type="button"
+            title="Sign out"
+            aria-label="Sign out"
+            disabled={signingOut}
+            onClick={handleSignOut}
+            className={cx('mb-1 flex h-10 w-full items-center gap-2 rounded-lg px-2 text-[13px] font-[600] text-signal hover:bg-panel-2 disabled:opacity-50', collapsed && 'lg:justify-center lg:px-0')}
+          >
+            <HugeiconsIcon icon={Logout01Icon} className="size-[18px] shrink-0" />
+            <span className={cx(collapsed && 'lg:sr-only')}>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+          </button>
+          <button
             className="hidden h-9 w-full items-center gap-2 rounded-lg px-2 text-[13px] text-ink-3 hover:bg-panel-2 lg:flex"
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -252,6 +276,12 @@ export function AppShell() {
           </div>
           <GlassButton className="w-10 !px-0" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             icon={<HugeiconsIcon icon={theme === 'dark' ? Sun03Icon : Moon02Icon} />} onClick={toggle} />
+          <button type="button" title="Sign out" aria-label="Sign out" disabled={signingOut}
+            onClick={handleSignOut}
+            className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line px-2 text-[13px] font-[600] text-signal hover:bg-panel-2 disabled:opacity-50 sm:px-3">
+            <HugeiconsIcon icon={Logout01Icon} className="size-[18px]" />
+            <span className="hidden md:inline">{signingOut ? 'Signing out…' : 'Sign out'}</span>
+          </button>
           <GlassMenu>
             <GlassMenuTrigger className="h-10 rounded-full px-3 text-[13px] font-[650]" aria-label="Account menu">
               {(profile?.full_name || profile?.email || '?').slice(0, 1).toUpperCase()}
@@ -261,7 +291,7 @@ export function AppShell() {
               <GlassMenuItem onSelect={() => navigate('/profile')}>Profile</GlassMenuItem>
               <GlassMenuItem onSelect={() => navigate('/notifications')}>Notification history</GlassMenuItem>
               <GlassMenuSeparator />
-              <GlassMenuItem destructive onSelect={() => signOut().then(() => navigate('/signin'))}>
+              <GlassMenuItem destructive onSelect={handleSignOut}>
                 <HugeiconsIcon icon={Logout01Icon} /> Sign out
               </GlassMenuItem>
             </GlassMenuContent>

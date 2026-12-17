@@ -63,7 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       suspended: profile?.account_status === 'suspended',
       refresh: () => load(session),
       signOut: async () => {
-        await supabase.auth.signOut()
+        const { error } = await supabase.auth.signOut({ scope: 'local' })
+        if (error) throw error
+        setSession(null)
+        setProfile(null)
+        setRole(null)
+        setLoading(false)
       },
     }),
     [session, profile, role, loading, load],
